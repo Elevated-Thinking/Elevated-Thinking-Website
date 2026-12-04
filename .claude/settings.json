@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "elevated-thinking": {
+      "source": { "source": "github", "repo": "Elevated-Thinking/Elevated-Design-System" }
+    }
+  },
+  "enabledPlugins": {
+    "elevated@elevated-thinking": true
+  }
+}
