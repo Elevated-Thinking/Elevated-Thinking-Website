@@ -35,18 +35,50 @@ test("app smoke", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("mobile header exposes about navigation", async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test("mobile header puts the nav behind a Menu disclosure", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 800 });
   await gotoApp(page);
 
-  const aboutLink = page.getByRole("link", { name: /^about$/i });
-  await expect(aboutLink).toBeVisible();
-  await expect(aboutLink).toHaveAttribute("href", "/about/");
-  await expect(page.getByRole("link", { name: "Polaris" })).toHaveAttribute(
-    "href",
-    "/polaris/"
-  );
+  const menu = page.getByRole("button", { name: /^menu$/i });
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(page.getByRole("link", { name: /^about$/i })).toBeHidden();
+
+  await menu.click();
+  await expect(menu).toHaveAttribute("aria-expanded", "true");
+  for (const [name, href] of [
+    ["Products", "/products/"],
+    ["Work", "/polaris/"],
+    ["About", "/about/"],
+    ["Contact", "#contact"],
+  ]) {
+    const link = page.getByRole("link", { name, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute("href", href);
+    const box = await link.boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+    expect(box!.x).toBeGreaterThanOrEqual(0);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(320);
+  }
   await expect(page.getByRole("link", { name: /^home$/i })).toHaveCount(0);
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveAttribute("aria-expanded", "false");
+  await expect(menu).toBeFocused();
+});
+
+test("desktop header shows the nav inline without a Menu button", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1024, height: 800 });
+  await gotoApp(page);
+
+  await expect(page.getByRole("button", { name: /^menu$/i })).toBeHidden();
+  for (const name of ["Products", "Work", "About", "Contact"]) {
+    await expect(page.getByRole("link", { name, exact: true })).toBeVisible();
+  }
 });
 
 test("about page smoke", async ({ page }) => {
@@ -93,8 +125,14 @@ test("Polaris case study loads with its case-study actions", async ({
     })
   ).toBeVisible();
   await expect(
-    page.getByRole("link", { name: /request a demo/i })
+    page.getByRole("link", { name: /start a conversation/i }).first()
   ).toHaveAttribute("href", calendarUrl);
+  await expect(page.getByRole("link", { name: /request a demo/i })).toHaveCount(
+    0
+  );
+  await expect(
+    page.getByRole("link", { name: "Work", exact: true })
+  ).toHaveAttribute("aria-current", "page");
   await expect(
     page.getByRole("link", { name: /explore our capabilities/i })
   ).toHaveAttribute("href", "/about/#capabilities");
@@ -400,6 +438,9 @@ const accessibilityPages = [
   { name: "home", path: "/" },
   { name: "about", path: "/about/" },
   { name: "Polaris", path: "/polaris/" },
+  { name: "products hub", path: "/products/" },
+  { name: "Routewell", path: "/products/routewell/" },
+  { name: "Orra", path: "/products/orra/" },
 ];
 
 const accessibilityViewports = [
@@ -451,4 +492,94 @@ test("muted body text and on-dark accents use AA-safe color tokens", async ({
       "rgb(249, 184, 148)"
     );
   }
+});
+
+test("open mobile menu meets WCAG 2.2 AA", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/products/orra/");
+  await page.getByRole("button", { name: /^menu$/i }).click();
+
+  const results = await new AxeBuilder({ page })
+    .include("header")
+    .withTags(wcagAaTags)
+    .analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test("products hub, home band and product pages connect", async ({ page }) => {
+  await page.goto("/products/");
+  await expect(
+    page.getByRole("heading", { level: 1, name: /products we build/i })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Products", exact: true })
+  ).toHaveAttribute("aria-current", "page");
+
+  await page.getByRole("link", { name: /^orra\s*,\s*coming soon$/i }).click();
+  await expect(page).toHaveURL(/\/products\/orra\/$/);
+  await expect(
+    page.getByRole("heading", {
+      level: 1,
+      name: /orra prepares the work\. your people make the call\./i,
+    })
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: "Products", exact: true })
+  ).toHaveAttribute("aria-current", "true");
+  await expect(
+    page.getByRole("link", { name: /talk to us about orra/i })
+  ).toHaveAttribute("href", calendarUrl);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://elevatedthinking.co/products/orra/"
+  );
+
+  await page.goto("/");
+  const band = page.getByRole("region", { name: /products we build/i });
+  await expect(band.getByRole("link")).toHaveCount(3);
+});
+
+test("product cards are one click target with a visible focus ring", async ({
+  page,
+}) => {
+  await page.goto("/products/");
+  const card = page.locator(".product-card").first();
+  const cardBox = await card.boundingBox();
+
+  // A click near the card's bottom corner, away from the name, still navigates.
+  await page.mouse.click(
+    cardBox!.x + cardBox!.width - 12,
+    cardBox!.y + cardBox!.height - 12
+  );
+  await expect(page).toHaveURL(/\/products\/routewell\/$/);
+
+  await page.goto("/products/");
+  await page.getByRole("link", { name: /^routewell/i }).focus();
+  await expect(card).toHaveCSS("border-color", "rgb(193, 74, 17)");
+});
+
+test("sitemap lists the products hub and each product page", async ({
+  page,
+}) => {
+  const sitemapText = await (await page.request.get("/sitemap.xml")).text();
+
+  for (const path of ["products", "products/routewell", "products/orra"]) {
+    expect(sitemapText).toMatch(
+      new RegExp(`<loc>\\s*https://elevatedthinking\\.co/${path}/?\\s*</loc>`)
+    );
+  }
+});
+
+test("sticky header leaves room above in-page targets", async ({ page }) => {
+  await page.goto("/");
+  const scrollPadding = await page.evaluate(() =>
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).scrollPaddingTop
+    )
+  );
+  const headerHeight = await page
+    .locator("header")
+    .evaluate((element) => element.getBoundingClientRect().height);
+
+  expect(scrollPadding).toBeGreaterThanOrEqual(headerHeight);
 });

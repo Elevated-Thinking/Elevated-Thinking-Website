@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
 import logoUrl from "./assets/elevated-logo.svg";
+import type { ProductSlug } from "./products";
 import { footerEmail } from "./siteConfig";
+import { SiteNav, type NavItem } from "./SiteNav";
 
-type SitePage = "home" | "about" | "polaris";
+export type SitePage = "home" | "about" | "polaris" | "products" | ProductSlug;
 
 export const siteUrl = (path = "") => {
   const previewBase = window.location.pathname.match(
@@ -20,8 +22,32 @@ export function SiteLayout({
   currentPage: SitePage;
   children: ReactNode;
 }) {
-  const isAbout = currentPage === "about";
-  const isPolaris = currentPage === "polaris";
+  const isProductPage = !["home", "about", "polaris", "products"].includes(
+    currentPage
+  );
+  const navItems: NavItem[] = [
+    {
+      label: "Products",
+      href: siteUrl("products/"),
+      current:
+        currentPage === "products"
+          ? "page"
+          : isProductPage
+            ? "true"
+            : undefined,
+    },
+    {
+      label: "Work",
+      href: siteUrl("polaris/"),
+      current: currentPage === "polaris" ? "page" : undefined,
+    },
+    {
+      label: "About",
+      href: siteUrl("about/"),
+      current: currentPage === "about" ? "page" : undefined,
+    },
+    { label: "Contact", href: "#contact" },
+  ];
 
   return (
     <div
@@ -50,24 +76,7 @@ export function SiteLayout({
               height="130"
             />
           </a>
-          <nav
-            className="flex shrink-0 items-center gap-4 text-xs font-medium text-[var(--color-primary)] sm:text-sm md:gap-8"
-            aria-label="Primary"
-          >
-            <a
-              href={siteUrl("about/")}
-              aria-current={isAbout ? "page" : undefined}
-            >
-              About
-            </a>
-            <a
-              href={siteUrl("polaris/")}
-              aria-current={isPolaris ? "page" : undefined}
-            >
-              Polaris
-            </a>
-            <a href="#contact">Contact</a>
-          </nav>
+          <SiteNav items={navItems} />
         </div>
       </header>
 

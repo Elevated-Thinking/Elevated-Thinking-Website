@@ -6,7 +6,10 @@ import {
   uxResearchImage,
   heroImage,
 } from "./imageAssets";
+import { ProductCardList } from "./ProductCard";
+import { products } from "./products";
 import { ResponsiveImage } from "./ResponsiveImage";
+import { siteUrl } from "./SiteLayout";
 import { calendarUrl } from "./siteConfig";
 
 type Service = {
@@ -125,6 +128,22 @@ export function HomePage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      <section
+        id="products"
+        className="home-products"
+        aria-labelledby="home-products-title"
+      >
+        <h2 id="home-products-title">Products we build</h2>
+        <p className="home-products-intro">
+          The same practice, applied to products of our own.
+        </p>
+        <ProductCardList items={products} />
+        <p className="products-proof">
+          See the practice in client work: the{" "}
+          <a href={siteUrl("polaris/")}>Polaris case study</a>.
+        </p>
       </section>
 
       <section
