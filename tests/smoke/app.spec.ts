@@ -394,11 +394,61 @@ test("page photography loads from local build assets", async ({ page }) => {
   }
 });
 
-test("app has no critical accessibility violations", async ({ page }) => {
-  await gotoApp(page);
+const wcagAaTags = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
-  const accessibilityScanResults = await new AxeBuilder({ page })
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  expect(accessibilityScanResults.violations).toEqual([]);
+const accessibilityPages = [
+  { name: "home", path: "/" },
+  { name: "about", path: "/about/" },
+  { name: "Polaris", path: "/polaris/" },
+];
+
+const accessibilityViewports = [
+  { name: "desktop", width: 1440, height: 1000 },
+  { name: "mobile", width: 390, height: 844 },
+];
+
+for (const { name, path } of accessibilityPages) {
+  for (const viewport of accessibilityViewports) {
+    test(`${name} page meets WCAG 2.2 AA on ${viewport.name}`, async ({
+      page,
+    }) => {
+      // Reduced motion reveals every [data-reveal] section up front, so axe
+      // scans the full page instead of only what is in the first viewport.
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      });
+      await page.goto(path);
+      await expect(page.locator("main")).toBeVisible();
+
+      const accessibilityScanResults = await new AxeBuilder({ page })
+        .withTags(wcagAaTags)
+        .analyze();
+      expect(accessibilityScanResults.violations).toEqual([]);
+    });
+  }
+}
+
+test("muted body text and on-dark accents use AA-safe color tokens", async ({
+  page,
+}) => {
+  await page.goto("/about/");
+  for (const selector of [".capability-card p", ".why-visual p"]) {
+    await expect(page.locator(selector).first()).toHaveCSS(
+      "color",
+      "rgb(80, 104, 101)"
+    );
+  }
+
+  await page.goto("/polaris/");
+  for (const selector of [
+    ".polaris-contribution .section-eyebrow",
+    ".polaris-contribution li span",
+  ]) {
+    await expect(page.locator(selector).first()).toHaveCSS(
+      "color",
+      "rgb(249, 184, 148)"
+    );
+  }
 });

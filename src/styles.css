@@ -5,6 +5,10 @@
   --color-text: #2f2f2f;
   --color-primary: #37514e;
   --color-accent: #c14a11;
+  /* Accent for text and markers on --color-primary backgrounds: 5.03:1 on #37514e (WCAG 2.2 AA). */
+  --color-accent-on-dark: #f9b894;
+  /* Solid muted body text: 5.98:1 on white, 5.63:1 on --color-background (WCAG 2.2 AA). */
+  --color-text-muted: #506865;
   --color-surface: #b7cbcd;
   --color-surface-muted: #d9dbd9;
 }
@@ -290,7 +294,7 @@ button {
   max-width: 15ch;
 }
 .polaris-contribution .section-eyebrow {
-  color: var(--color-accent);
+  color: var(--color-accent-on-dark);
 }
 .polaris-contribution ol {
   display: grid;
@@ -319,7 +323,7 @@ button {
   border-left: 1px solid rgb(255 255 255 / 0.5);
 }
 .polaris-contribution li::before {
-  background: var(--color-accent);
+  background: var(--color-accent-on-dark);
   border: 3px solid var(--color-primary);
   border-radius: 50%;
   content: "";
@@ -330,7 +334,7 @@ button {
   width: 0.8rem;
 }
 .polaris-contribution li span {
-  color: var(--color-accent);
+  color: var(--color-accent-on-dark);
   display: block;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 2.15rem;
@@ -759,7 +763,7 @@ button {
 }
 
 .why-visual p {
-  color: rgb(55 81 78 / 0.74);
+  color: var(--color-text-muted);
   font-size: clamp(1rem, 1.55vw, 1.5rem);
   line-height: 1.35;
   margin: clamp(0.8rem, 1.8vw, 1.25rem) 0 0;
@@ -879,7 +883,7 @@ button {
 }
 
 .capability-card p {
-  color: rgb(55 81 78 / 0.76);
+  color: var(--color-text-muted);
   font-size: 0.94rem;
   line-height: 1.55;
   margin: 0;
