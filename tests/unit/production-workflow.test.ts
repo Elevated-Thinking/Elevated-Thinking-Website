@@ -79,7 +79,7 @@ describe("production workflow", () => {
   });
 
   it("deploys the artifact that passed checks rather than rebuilding", () => {
-    expect(workflow).toContain("uses: actions/download-artifact@v8.0.1");
+    expect(workflow).toContain("uses: actions/download-artifact@v8.0.2");
     expect(workflow).toContain("name: ${{ needs.package.outputs.artifact }}");
   });
 
