@@ -48,7 +48,8 @@ export function PolarisPage() {
         </p>
         <div className="polaris-hero-actions reveal-copy" data-reveal="copy">
           <a href={calendarUrl} rel="noreferrer" target="_blank">
-            Request a Demo
+            Start a conversation
+            <span className="sr-only"> (opens in a new tab)</span>
           </a>
           <a href={siteUrl("about/#capabilities")}>Explore our capabilities</a>
         </div>
@@ -93,11 +94,14 @@ export function PolarisPage() {
         </div>
       </section>
 
-      <section className="polaris-editorial" aria-label="Project approach">
+      <section className="polaris-editorial" aria-labelledby="polaris-approach">
+        <h2 id="polaris-approach" className="sr-only">
+          Project approach
+        </h2>
         {editorialColumns.map(({ title, body }) => (
           <article key={title} className="reveal-copy" data-reveal="copy">
-            <p>{title}</p>
-            <h2>{body}</h2>
+            <h3>{title}</h3>
+            <p>{body}</p>
           </article>
         ))}
       </section>
@@ -147,7 +151,9 @@ export function PolarisPage() {
         </div>
         <div className="polaris-cta-actions">
           <a href={calendarUrl} rel="noreferrer" target="_blank">
-            Start a conversation <span aria-hidden="true">→</span>
+            Start a conversation
+            <span className="sr-only"> (opens in a new tab)</span>{" "}
+            <span aria-hidden="true">→</span>
           </a>
           <p>Or email us directly:</p>
           <a href={`mailto:${footerEmail}?subject=Hello`}>{footerEmail}</a>

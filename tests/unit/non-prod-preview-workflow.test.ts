@@ -77,3 +77,16 @@ describe("non-prod preview workflow", () => {
     expect(workflow).toContain("PREVIEW_URL: ${{ matrix.target.url }}");
   });
 });
+
+describe("preview assembly", () => {
+  it("creates nested PR output folders before unzipping into them", () => {
+    const workflow = readFileSync(
+      new URL("../../.github/workflows/non-prod-preview.yml", import.meta.url),
+      "utf8"
+    );
+
+    expect(workflow).toMatch(
+      /mkdir -p "dist\/\$out_path"\s*\\\s*&& unzip -q -o "\$RUNNER_TEMP\/\$id\.zip" -d "dist\/\$out_path"/
+    );
+  });
+});

@@ -240,7 +240,10 @@ jobs:
               --jq '[.artifacts[] | select(.expired == false)] | sort_by(.created_at) | last | .id // empty' || true)"
 
             if [ -n "$artifact_id" ]; then
+              # unzip -d creates only the last path segment, so PR targets
+              # (dist/preview/pr/<n>) need their parents made first.
               if gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$artifact_id/zip" > "$RUNNER_TEMP/$id.zip" \
+                && mkdir -p "dist/$out_path" \
                 && unzip -q -o "$RUNNER_TEMP/$id.zip" -d "dist/$out_path"; then
                 status=ok
               else

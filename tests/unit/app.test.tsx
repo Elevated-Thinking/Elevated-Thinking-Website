@@ -51,7 +51,7 @@ describe("App", () => {
       "href",
       "/about/"
     );
-    expect(screen.getByRole("link", { name: /^polaris$/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^work$/i })).toHaveAttribute(
       "href",
       "/polaris/"
     );
@@ -238,13 +238,13 @@ describe("App", () => {
     expect(
       screen.getByRole("link", { name: /explore our capabilities/i })
     ).toHaveAttribute("href", "/about/#capabilities");
-    expect(screen.getByRole("link", { name: /^polaris$/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^work$/i })).toHaveAttribute(
       "aria-current",
       "page"
     );
     expect(
       screen.getAllByRole("link", {
-        name: /request a demo|start a conversation/i,
+        name: /start a conversation/i,
       })
     ).toHaveLength(2);
     for (const link of screen.getAllByRole("link", {
@@ -278,7 +278,7 @@ describe("App", () => {
       "href",
       "/preview/pr/43/about/"
     );
-    expect(screen.getByRole("link", { name: /^polaris$/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^work$/i })).toHaveAttribute(
       "href",
       "/preview/pr/43/polaris/"
     );
@@ -300,7 +300,7 @@ describe("App", () => {
       "href",
       "/preview/about/"
     );
-    expect(screen.getByRole("link", { name: /^polaris$/i })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /^work$/i })).toHaveAttribute(
       "href",
       "/preview/polaris/"
     );
