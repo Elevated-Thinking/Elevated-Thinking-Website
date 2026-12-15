@@ -478,7 +478,8 @@ test("muted body text and on-dark accents use AA-safe color tokens", async ({
   for (const selector of [".capability-card p", ".why-visual p"]) {
     await expect(page.locator(selector).first()).toHaveCSS(
       "color",
-      "rgb(80, 104, 101)"
+      // Design system --color-text--muted (neutral-60 #5e605e): 6.34:1 on white.
+      "rgb(94, 96, 94)"
     );
   }
 
@@ -489,7 +490,8 @@ test("muted body text and on-dark accents use AA-safe color tokens", async ({
   ]) {
     await expect(page.locator(selector).first()).toHaveCSS(
       "color",
-      "rgb(249, 184, 148)"
+      // Design system rust-20 (#f4af92): 4.65:1 on Iron Forest.
+      "rgb(244, 175, 146)"
     );
   }
 });

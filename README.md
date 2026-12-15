@@ -191,3 +191,22 @@ To roll back production:
 Production keeps two remote slots at `HOSTINGER_REMOTE_PATH/.deploy-slots/blue` and `HOSTINGER_REMOTE_PATH/.deploy-slots/green`. The active slot is stored in `HOSTINGER_REMOTE_PATH/.deploy-slots/.active-slot`. A normal deployment writes the new release to the inactive slot, promotes it live, and marks that slot active.
 
 For rollback, leaving `rollback_slot` empty is usually correct: the workflow reads `.active-slot` and rolls back to the other slot. Only set `rollback_slot=blue` or `rollback_slot=green` when you intentionally need a specific slot, such as after confirming the desired target from a previous workflow log or from the remote `.active-slot` marker.
+
+## Design system
+
+The site uses the brand tokens and self-hosted fonts from the Elevated design system
+([Elevated-Thinking/Elevated-Design-System](https://github.com/Elevated-Thinking/Elevated-Design-System)).
+That repo is private, so the generated files are vendored in `src/design-system/`, with the
+synced version in `src/design-system/VERSION.json`. Never edit that folder by hand.
+
+To update, check out a release of the design system next to this repo and sync:
+
+```sh
+git clone --depth 1 --branch vX.Y.Z https://github.com/Elevated-Thinking/Elevated-Design-System ../elevated-design-system
+node scripts/sync-design-system.mjs ../elevated-design-system
+```
+
+`src/styles.css` maps the site's own color names (`--color-primary`, `--color-text-muted` and
+so on) to the kit's semantic tokens, and Tailwind's `font-sans` and `font-heading` to Source
+Sans 3 and Manrope. The site is light-only (`data-theme="light"` on `<html>`), so the kit's
+dark theme never applies.
