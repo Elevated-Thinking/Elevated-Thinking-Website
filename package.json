@@ -23,7 +23,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.13.0",
-    "@playwright/test": "^1.63.0",
+    "@playwright/test": "^1.66.0",
     "@swc/core": "^1.16.2",
     "@swc/jest": "^0.2.39",
     "@tailwindcss/vite": "^4.3.3",
