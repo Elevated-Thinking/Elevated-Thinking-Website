@@ -20,6 +20,13 @@ permissions:
   contents: read
   pull-requests: write
 
+# One run at a time for production and for each pull request. Otherwise a slow
+# build of an older commit could finish last and overwrite a newer deployment.
+# Running deployments are never cancelled; only the newest waiting run is kept.
+concurrency:
+  group: static-web-app-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
 env:
   # Fork and Dependabot pull requests cannot read the deployment token, so they
   # build without deploying. A push to main must fail if the token is missing.
