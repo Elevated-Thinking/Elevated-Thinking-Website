@@ -1,18 +1,16 @@
 name: Checks
 
-# The single definition of "green" for this repository. Pull requests and pushes
-# to main run it directly; the production release workflow calls it so a release
-# is gated on exactly the same checks a pull request was.
+# The single definition of "green" for this repository. Merging to main deploys
+# production, so branch protection on main should require these jobs.
 on:
   pull_request:
   push:
     branches:
       - main
-  workflow_call:
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-  NODE_VERSION: "20"
+  NODE_VERSION: "22"
 
 permissions:
   contents: read
