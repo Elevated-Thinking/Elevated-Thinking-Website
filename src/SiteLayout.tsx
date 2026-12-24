@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
 import logoUrl from "./assets/elevated-logo.svg";
+import type { ProductSlug } from "./products";
 import { footerEmail } from "./siteConfig";
+import { SiteNav, type NavItem } from "./SiteNav";
 
-type SitePage = "home" | "about" | "polaris";
+export type SitePage = "home" | "about" | "polaris" | "products" | ProductSlug;
 
 export const siteUrl = (path = "") => `/${path.replace(/^\//, "")}`;
 
@@ -14,8 +16,32 @@ export function SiteLayout({
   currentPage: SitePage;
   children: ReactNode;
 }) {
-  const isAbout = currentPage === "about";
-  const isPolaris = currentPage === "polaris";
+  const isProductPage = !["home", "about", "polaris", "products"].includes(
+    currentPage
+  );
+  const navItems: NavItem[] = [
+    {
+      label: "Products",
+      href: siteUrl("products/"),
+      current:
+        currentPage === "products"
+          ? "page"
+          : isProductPage
+            ? "true"
+            : undefined,
+    },
+    {
+      label: "Work",
+      href: siteUrl("polaris/"),
+      current: currentPage === "polaris" ? "page" : undefined,
+    },
+    {
+      label: "About",
+      href: siteUrl("about/"),
+      current: currentPage === "about" ? "page" : undefined,
+    },
+    { label: "Contact", href: "#contact" },
+  ];
 
   return (
     <div
@@ -29,7 +55,7 @@ export function SiteLayout({
         Skip to main content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-black/5 bg-[var(--color-background)]/80 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[var(--color-border--default)] bg-[var(--color-background)]">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-6">
           <a
             href={currentPage === "home" ? "#top" : siteUrl()}
@@ -44,30 +70,16 @@ export function SiteLayout({
               height="130"
             />
           </a>
-          <nav
-            className="flex shrink-0 items-center gap-4 text-xs font-medium text-[var(--color-primary)] sm:text-sm md:gap-8"
-            aria-label="Primary"
-          >
-            <a
-              href={siteUrl("about/")}
-              aria-current={isAbout ? "page" : undefined}
-            >
-              About
-            </a>
-            <a
-              href={siteUrl("polaris/")}
-              aria-current={isPolaris ? "page" : undefined}
-            >
-              Polaris
-            </a>
-            <a href="#contact">Contact</a>
-          </nav>
+          <SiteNav items={navItems} />
         </div>
       </header>
 
       <main id="main-content">{children}</main>
 
-      <footer id="contact" className="border-t border-black/5 px-6 py-10">
+      <footer
+        id="contact"
+        className="border-t border-[var(--color-border--default)] px-6 py-10"
+      >
         <div className="mx-auto grid max-w-7xl gap-y-2 lg:grid-cols-[auto_1fr] lg:items-end lg:gap-x-8">
           <img
             src={logoUrl}
@@ -76,7 +88,7 @@ export function SiteLayout({
             width="895"
             height="130"
           />
-          <p className="text-sm text-[var(--color-primary)]/80 lg:col-start-1 lg:row-start-2">
+          <p className="text-sm text-[var(--color-text-muted)] lg:col-start-1 lg:row-start-2">
             Design-led strategy and AI-enabled product work.
           </p>
           <address className="mt-4 text-sm not-italic lg:col-start-2 lg:row-start-2 lg:mt-0 lg:justify-self-end">

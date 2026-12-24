@@ -6,7 +6,10 @@ import {
   uxResearchImage,
   heroImage,
 } from "./imageAssets";
+import { ProductCardList } from "./ProductCard";
+import { products } from "./products";
 import { ResponsiveImage } from "./ResponsiveImage";
+import { siteUrl } from "./SiteLayout";
 import { calendarUrl } from "./siteConfig";
 
 type Service = {
@@ -47,12 +50,12 @@ export function HomePage() {
           data-reveal="copy"
           style={{ transitionDelay: "80ms" }}
         >
-          <h1 className="text-5xl leading-[0.95] font-serif md:text-6xl">
+          <h1 className="text-5xl leading-[0.95] font-heading md:text-6xl">
             Systems thinking,
             <br />
             designed for reality.
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-[var(--color-primary)]/90">
+          <p className="mt-6 max-w-xl text-lg text-[var(--color-primary)]">
             Elevated helps teams make better decisions across product, service,
             and operational systems using design, strategy, and AI where it
             actually matters.
@@ -115,10 +118,10 @@ export function HomePage() {
                 data-reveal="copy"
                 style={{ transitionDelay: `${120 + i * 80}ms` }}
               >
-                <h3 className="text-4xl font-serif leading-tight">
+                <h3 className="text-4xl font-heading leading-tight">
                   {service.title}
                 </h3>
-                <p className="mt-4 max-w-md text-lg text-[var(--color-primary)]/90">
+                <p className="mt-4 max-w-md text-lg text-[var(--color-primary)]">
                   {service.body}
                 </p>
               </article>
@@ -128,14 +131,30 @@ export function HomePage() {
       </section>
 
       <section
+        id="products"
+        className="home-products"
+        aria-labelledby="home-products-title"
+      >
+        <h2 id="home-products-title">Products we build</h2>
+        <p className="home-products-intro">
+          The same practice, applied to products of our own.
+        </p>
+        <ProductCardList items={products} />
+        <p className="products-proof">
+          See the practice in client work: the{" "}
+          <a href={siteUrl("polaris/")}>Polaris case study</a>.
+        </p>
+      </section>
+
+      <section
         id="approach"
         className="bg-[var(--color-primary)] px-6 py-20 text-white"
       >
         <div className="mx-auto max-w-5xl text-center">
-          <h2 className="text-4xl font-serif leading-tight">
+          <h2 className="text-4xl font-heading leading-tight">
             Built for work where decisions actually matter.
           </h2>
-          <p className="mt-6 text-lg text-white/80">
+          <p className="mt-6 text-lg text-[var(--color-text-on-dark)]">
             Government. Defense. Enterprise. Regulated environments. Places
             where complexity is real and shortcuts do not survive contact.
           </p>
@@ -145,7 +164,7 @@ export function HomePage() {
       <section className="mx-auto max-w-7xl px-6 py-20">
         <div className="relative rounded-3xl bg-[var(--color-surface)] p-12">
           <div className="max-w-xl">
-            <h2 className="text-3xl font-serif leading-tight">
+            <h2 className="text-3xl font-heading leading-tight">
               Bring us in when the problem spans teams, systems, or
               consequences.
             </h2>
