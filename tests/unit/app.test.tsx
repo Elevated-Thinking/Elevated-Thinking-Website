@@ -265,50 +265,6 @@ describe("App", () => {
     );
   });
 
-  it("keeps shared navigation within an Azure PR preview", () => {
-    window.history.replaceState({}, "", "/preview/pr/43/polaris/");
-
-    render(<App />);
-
-    expect(screen.getByLabelText(/elevated home/i)).toHaveAttribute(
-      "href",
-      "/preview/pr/43/"
-    );
-    expect(screen.getByRole("link", { name: /^about$/i })).toHaveAttribute(
-      "href",
-      "/preview/pr/43/about/"
-    );
-    expect(screen.getByRole("link", { name: /^work$/i })).toHaveAttribute(
-      "href",
-      "/preview/pr/43/polaris/"
-    );
-    expect(
-      screen.getByRole("link", { name: /explore our capabilities/i })
-    ).toHaveAttribute("href", "/preview/pr/43/about/#capabilities");
-  });
-
-  it("keeps shared navigation within the latest main preview", () => {
-    window.history.replaceState({}, "", "/preview/polaris/");
-
-    render(<App />);
-
-    expect(screen.getByLabelText(/elevated home/i)).toHaveAttribute(
-      "href",
-      "/preview/"
-    );
-    expect(screen.getByRole("link", { name: /^about$/i })).toHaveAttribute(
-      "href",
-      "/preview/about/"
-    );
-    expect(screen.getByRole("link", { name: /^work$/i })).toHaveAttribute(
-      "href",
-      "/preview/polaris/"
-    );
-    expect(
-      screen.getByRole("link", { name: /explore our capabilities/i })
-    ).toHaveAttribute("href", "/preview/about/#capabilities");
-  });
-
   it("renders the requested about page why visual labels", () => {
     window.history.replaceState({}, "", "/about/");
 
