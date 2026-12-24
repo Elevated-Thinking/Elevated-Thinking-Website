@@ -7,13 +7,7 @@ import { SiteNav, type NavItem } from "./SiteNav";
 
 export type SitePage = "home" | "about" | "polaris" | "products" | ProductSlug;
 
-export const siteUrl = (path = "") => {
-  const previewBase = window.location.pathname.match(
-    /^\/preview\/(?:pr\/[^/]+\/)?/
-  )?.[0];
-
-  return `${previewBase ?? "/"}${path.replace(/^\//, "")}`;
-};
+export const siteUrl = (path = "") => `/${path.replace(/^\//, "")}`;
 
 export function SiteLayout({
   currentPage,
