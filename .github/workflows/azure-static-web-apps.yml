@@ -1,0 +1,100 @@
+name: Azure Static Web Apps CI/CD
+
+# The standard Azure Static Web Apps workflow. Pushes to main deploy production,
+# pull requests get a temporary preview environment, and closing a pull request
+# removes it. The release job is the only addition; see docs/releases.md.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+      - closed
+    branches:
+      - main
+
+permissions:
+  contents: read
+  pull-requests: write
+
+# One run at a time for production and for each pull request. Otherwise a slow
+# build of an older commit could finish last and overwrite a newer deployment.
+# Running deployments are never cancelled; only the newest waiting run is kept.
+concurrency:
+  group: static-web-app-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
+env:
+  # Fork and Dependabot pull requests cannot read the deployment token, so they
+  # build without deploying. A push to main must fail if the token is missing.
+  SKIP_DEPLOY_ON_MISSING_SECRETS: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build_and_deploy:
+    name: Build and deploy
+    if: github.event_name == 'push' || github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build and deploy
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          action: upload
+          app_location: /
+          output_location: dist
+
+  close_pull_request:
+    name: Close pull request preview
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Remove the preview environment
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
+          action: close
+          app_location: /
+
+  release:
+    name: Tag and release
+    if: github.event_name == 'push'
+    needs: build_and_deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Publish a release if the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+
+          tag="v$(node -p "require('./package.json').version")"
+
+          existing="$(git ls-remote --tags origin "refs/tags/$tag")"
+          if [ -n "$existing" ]; then
+            echo "$tag already exists; this deployment has no new release."
+            exit 0
+          fi
+
+          gh release create "$tag" \
+            --target "$GITHUB_SHA" \
+            --title "$tag" \
+            --generate-notes
