@@ -1,16 +1,41 @@
+@import "./design-system/fonts/fonts.css";
+@import "./design-system/primitives.css";
+@import "./design-system/semantic.css";
 @import "tailwindcss";
 
+/* Site aliases for the Elevated design system's brand tokens (src/design-system/).
+   Components keep using these names; the values come from the kit. */
 :root {
-  --color-background: #f8f8f6;
-  --color-text: #2f2f2f;
-  --color-primary: #37514e;
-  --color-accent: #c14a11;
-  /* Accent for text and markers on --color-primary backgrounds: 5.03:1 on #37514e (WCAG 2.2 AA). */
-  --color-accent-on-dark: #f9b894;
-  /* Solid muted body text: 5.98:1 on white, 5.63:1 on --color-background (WCAG 2.2 AA). */
-  --color-text-muted: #506865;
-  --color-surface: #b7cbcd;
-  --color-surface-muted: #d9dbd9;
+  --color-background: var(--color-bg--default);
+  --color-text: var(--color-text--default);
+  --color-primary: var(--color-bg--brand);
+  --color-accent: var(--color-bg--accent);
+  /* Text and markers on --color-primary. The kit has no semantic token for an accent on
+     Iron Forest, so this uses its Rust ramp (color.md, "When color doesn't cover it"):
+     rust-20 on forest-70 is 4.65:1 (WCAG 2.2 AA). */
+  --color-accent-on-dark: var(--color-rust-20);
+  /* Muted body text: neutral-60, 6.34:1 on white (WCAG 2.2 AA). */
+  --color-text-muted: var(--color-text--muted);
+  /* Body text on --color-primary: Powdered Sky, 5.08:1 (the kit's signature pairing). */
+  --color-text-on-dark: var(--color-text--on-brand);
+  /* Powdered Sky surface. No semantic background token for it yet. */
+  --color-surface: var(--color-harbor-20);
+  --color-surface-muted: var(--color-bg--muted);
+  --color-focus: var(--color-border--focus);
+}
+
+@theme {
+  --font-sans: var(--font-family-sans);
+  --font-heading: var(--font-family-heading);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--font-letter-spacing-tight);
 }
 
 html {
@@ -23,7 +48,8 @@ body {
   overflow-x: hidden;
   background: var(--color-background);
   color: var(--color-text);
-  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-family--body);
+  font-size: var(--font-size--body);
 }
 
 a {
@@ -32,7 +58,7 @@ a {
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -99,18 +125,19 @@ button {
 .polaris-recognition h2,
 .polaris-contribution h2,
 .polaris-cta h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  letter-spacing: 0;
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--font-letter-spacing-tight);
 }
 
 .polaris-hero-copy h1 {
-  font-size: clamp(3.5rem, 7vw, 6.8rem);
-  line-height: 0.92;
+  font-size: clamp(var(--font-size--heading-1), 5vw, var(--font-size--display));
+  line-height: 1;
   margin: 0;
-  max-width: 10ch;
+  max-width: 13ch;
 }
 .polaris-hero-lede {
-  color: rgb(47 47 47 / 0.86);
+  color: var(--color-text);
   font-size: clamp(1.05rem, 1.55vw, 1.22rem);
   grid-area: lede;
   line-height: 1.65;
@@ -164,13 +191,17 @@ button {
   max-width: 80rem;
 }
 .polaris-overview h2 {
-  font-size: clamp(2.4rem, 4.3vw, 4.4rem);
+  font-size: clamp(
+    var(--font-size--heading-3),
+    3.5vw,
+    var(--font-size--heading-1)
+  );
   line-height: 1;
   margin: 0;
-  max-width: 10ch;
+  max-width: 13ch;
 }
 .polaris-overview-inner > p {
-  color: rgb(255 255 255 / 0.85);
+  color: var(--color-text-on-dark);
   font-size: 1.05rem;
   line-height: 1.65;
   margin: 0;
@@ -189,8 +220,8 @@ button {
 }
 .polaris-overview dt {
   color: var(--color-surface);
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size: var(--font-size--overline);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
@@ -216,15 +247,15 @@ button {
 .polaris-editorial h3 {
   color: var(--color-accent);
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.08em;
   margin: 0 0 1.2rem;
   text-transform: uppercase;
 }
 .polaris-editorial article > p {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-family-heading);
   font-size: clamp(1.65rem, 2.3vw, 2.25rem);
-  font-weight: 400;
+  font-weight: var(--font-weight-bold);
   line-height: 1.28;
   margin: 0;
 }
@@ -237,8 +268,12 @@ button {
 }
 .polaris-recognition h2 {
   color: var(--color-primary);
-  font-size: clamp(3rem, 5.8vw, 5.7rem);
-  line-height: 0.94;
+  font-size: clamp(
+    var(--font-size--heading-3),
+    4vw,
+    var(--font-size--display-sm)
+  );
+  line-height: 1;
   margin: 0;
 }
 .polaris-recognition-heading > p:last-child {
@@ -266,7 +301,8 @@ button {
 .polaris-recognition li span {
   border-right: 1px solid rgb(55 81 78 / 0.28);
   color: var(--color-primary);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-family--metric);
+  font-variant-numeric: tabular-nums;
   font-size: 2.75rem;
   padding-right: 1.25rem;
 }
@@ -288,10 +324,14 @@ button {
   max-width: 80rem;
 }
 .polaris-contribution h2 {
-  font-size: clamp(2.75rem, 5.8vw, 5.7rem);
-  line-height: 0.95;
+  font-size: clamp(
+    var(--font-size--heading-3),
+    4vw,
+    var(--font-size--display-sm)
+  );
+  line-height: 1;
   margin: 0;
-  max-width: 15ch;
+  max-width: 18ch;
 }
 .polaris-contribution .section-eyebrow {
   color: var(--color-accent-on-dark);
@@ -336,7 +376,8 @@ button {
 .polaris-contribution li span {
   color: var(--color-accent-on-dark);
   display: block;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-family--metric);
+  font-variant-numeric: tabular-nums;
   font-size: 2.15rem;
   margin-bottom: 1rem;
 }
@@ -353,10 +394,14 @@ button {
 }
 .polaris-cta h2 {
   color: var(--color-primary);
-  font-size: clamp(3rem, 6.4vw, 6.25rem);
-  line-height: 0.92;
+  font-size: clamp(
+    var(--font-size--heading-3),
+    4vw,
+    var(--font-size--display-sm)
+  );
+  line-height: 1;
   margin: 0;
-  max-width: 11ch;
+  max-width: 14ch;
 }
 .polaris-cta > div > p {
   font-size: 1.1rem;
@@ -462,7 +507,7 @@ button {
 .section-eyebrow {
   color: var(--color-accent);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.08em;
   margin: 0 0 1rem;
   text-transform: uppercase;
@@ -484,19 +529,20 @@ button {
 .thinking-inner h2,
 .team-copy h2,
 .final-cta h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  letter-spacing: 0;
+  font-family: var(--font-family-heading);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--font-letter-spacing-tight);
 }
 
 .about-hero h1 {
-  font-size: clamp(3rem, 6.8vw, 6rem);
-  line-height: 0.96;
+  font-size: clamp(var(--font-size--heading-1), 5vw, var(--font-size--display));
+  line-height: 1;
   margin: 0;
-  max-width: 12ch;
+  max-width: 18ch;
 }
 
 .about-hero-intro {
-  color: rgb(55 81 78 / 0.9);
+  color: var(--color-primary);
   display: grid;
   font-size: clamp(1.02rem, 1.5vw, 1.18rem);
   gap: 1rem;
@@ -527,12 +573,10 @@ button {
   background:
     linear-gradient(rgb(55 81 78 / 0.08) 1px, transparent 1px),
     linear-gradient(90deg, rgb(55 81 78 / 0.08) 1px, transparent 1px),
-    radial-gradient(circle at 30% 25%, rgb(193 74 17 / 0.22), transparent 34%),
-    linear-gradient(135deg, #eef1ef, #d7e2e2);
+    var(--color-bg--brand-subtle);
   background-size:
     28px 28px,
     28px 28px,
-    auto,
     auto;
   inset: 0;
   position: absolute;
@@ -601,7 +645,7 @@ button {
   border-radius: 999px;
   color: white;
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0;
   padding: 0.55rem 0.8rem;
   position: absolute;
@@ -629,7 +673,8 @@ button {
   bottom: 8%;
   box-shadow: 0 1rem 2rem rgb(47 47 47 / 0.2);
   color: white;
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-family--metric);
+  font-variant-numeric: tabular-nums;
   font-size: clamp(1.05rem, 1.7vw, 1.4rem);
   left: 10%;
   max-width: 18rem;
@@ -651,7 +696,7 @@ button {
 }
 
 .why-copy {
-  color: rgb(55 81 78 / 0.9);
+  color: var(--color-primary);
   display: grid;
   gap: 1rem;
   line-height: 1.72;
@@ -660,7 +705,11 @@ button {
 .why-copy h2,
 .section-heading h2 {
   color: var(--color-text);
-  font-size: clamp(2.2rem, 4.5vw, 4rem);
+  font-size: clamp(
+    var(--font-size--heading-3),
+    3.5vw,
+    var(--font-size--heading-1)
+  );
   line-height: 1.02;
   margin: 0;
 }
@@ -668,7 +717,7 @@ button {
 .why-lead {
   color: var(--color-accent);
   font-size: 1.35rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
 }
 
 .outcome-list {
@@ -748,7 +797,7 @@ button {
   color: var(--color-primary);
   display: inline-flex;
   font-size: clamp(0.82rem, 1.1vw, 1rem);
-  font-weight: 800;
+  font-weight: var(--font-weight-semibold);
   height: clamp(2.2rem, 3.7vw, 3.2rem);
   justify-content: center;
   margin-bottom: clamp(1.4rem, 2.8vw, 2.2rem);
@@ -783,7 +832,7 @@ button {
 }
 
 .section-heading p {
-  color: rgb(55 81 78 / 0.85);
+  color: var(--color-primary);
   font-size: 1.08rem;
   line-height: 1.7;
 }
@@ -815,8 +864,8 @@ button {
 .capability-panel span {
   color: var(--color-accent);
   display: block;
-  font-size: 0.72rem;
-  font-weight: 800;
+  font-size: var(--font-size--overline);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.06em;
   margin-bottom: 0.35rem;
   text-transform: uppercase;
@@ -863,7 +912,7 @@ button {
   color: var(--color-primary);
   display: inline-flex;
   font-size: 0.8rem;
-  font-weight: 800;
+  font-weight: var(--font-weight-semibold);
   height: 2rem;
   justify-content: center;
   margin-bottom: 1rem;
@@ -907,18 +956,22 @@ button {
 .thinking-inner > p {
   color: var(--color-surface);
   font-size: clamp(1.3rem, 2vw, 2rem);
-  font-weight: 800;
+  font-weight: var(--font-weight-semibold);
   grid-column: 1 / -1;
 }
 
 .thinking-inner h2 {
-  font-size: clamp(3rem, 6.5vw, 6.4rem);
-  line-height: 0.96;
+  font-size: clamp(
+    var(--font-size--heading-3),
+    4vw,
+    var(--font-size--display-sm)
+  );
+  line-height: 1;
   margin: 0;
 }
 
 .thinking-inner div {
-  color: rgb(255 255 255 / 0.82);
+  color: var(--color-text-on-dark);
   display: grid;
   font-size: 1.08rem;
   gap: 1rem;
@@ -946,7 +999,7 @@ button {
   color: var(--color-primary);
   display: grid;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   gap: 0.75rem;
   justify-items: center;
   line-height: 1.35;
@@ -961,7 +1014,7 @@ button {
   border-radius: 0.6rem;
   color: var(--color-accent);
   display: inline-flex;
-  font-weight: 800;
+  font-weight: var(--font-weight-semibold);
   height: 2.4rem;
   justify-content: center;
   width: 2.4rem;
@@ -991,7 +1044,7 @@ button {
   border-bottom: 1px solid rgb(55 81 78 / 0.16);
   color: var(--color-primary);
   font-size: clamp(1.05rem, 1.7vw, 1.35rem);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   padding: 1rem 0;
   transition:
     border-color 220ms ease,
@@ -1017,7 +1070,7 @@ button {
 }
 
 .team-copy {
-  color: rgb(55 81 78 / 0.9);
+  color: var(--color-primary);
   display: grid;
   gap: 1.1rem;
   line-height: 1.72;
@@ -1025,7 +1078,11 @@ button {
 
 .team-copy h2 {
   color: var(--color-text);
-  font-size: clamp(2.4rem, 4.8vw, 4.5rem);
+  font-size: clamp(
+    var(--font-size--heading-3),
+    3.5vw,
+    var(--font-size--heading-1)
+  );
   line-height: 1;
   margin: 0;
 }
@@ -1051,7 +1108,7 @@ button {
   background: rgb(255 255 255 / 0.12);
   border-radius: 999px;
   font-size: 0.86rem;
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   padding: 0.45rem 0.7rem;
 }
 
@@ -1078,14 +1135,18 @@ button {
 }
 
 .final-cta h2 {
-  font-size: clamp(2.6rem, 5.6vw, 5.8rem);
-  line-height: 0.96;
+  font-size: clamp(
+    var(--font-size--heading-3),
+    4vw,
+    var(--font-size--display-sm)
+  );
+  line-height: 1;
   margin: 0;
-  max-width: 13ch;
+  max-width: 16ch;
 }
 
 .final-cta p {
-  color: rgb(255 255 255 / 0.82);
+  color: var(--color-text-on-dark);
   font-size: 1.08rem;
   line-height: 1.7;
   max-width: 40rem;
@@ -1096,7 +1157,7 @@ button {
   background: var(--color-accent);
   border-radius: 0.75rem;
   color: white;
-  font-weight: 800;
+  font-weight: var(--font-weight-semibold);
   justify-self: end;
   padding: 1rem 1.25rem;
 }
@@ -1267,7 +1328,7 @@ html {
 .site-nav {
   color: var(--color-primary);
   font-size: 0.95rem;
-  font-weight: 500;
+  font-weight: var(--font-weight-regular);
 }
 
 .site-nav-toggle {
@@ -1350,7 +1411,7 @@ html {
 
 .site-nav-list a[aria-current] {
   border-bottom-color: var(--color-primary);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
 }
 
 @media (max-width: 767.98px) {
@@ -1408,9 +1469,9 @@ html {
   border-radius: 999px;
   color: var(--color-primary);
   display: inline-block;
-  font-family: "Helvetica Neue", Arial, sans-serif;
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-family: var(--font-family-sans);
+  font-size: var(--font-size--overline);
+  font-weight: var(--font-weight-semibold);
   letter-spacing: 0.04em;
   line-height: 1;
   padding: 0.35rem 0.6rem;
@@ -1447,9 +1508,9 @@ html {
 }
 
 .product-card-name {
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-family-heading);
   font-size: 1.85rem;
-  font-weight: 400;
+  font-weight: var(--font-weight-bold);
   line-height: 1.1;
   margin: 0;
 }
@@ -1479,7 +1540,7 @@ html {
 }
 
 .product-card p {
-  color: rgb(47 47 47 / 0.86);
+  color: var(--color-text);
   line-height: 1.6;
   margin: 0.9rem 0 0;
 }
@@ -1521,14 +1582,18 @@ html {
 }
 
 .home-products h2 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.2rem, 4vw, 3.25rem);
+  font-family: var(--font-family-heading);
+  font-size: clamp(
+    var(--font-size--heading-3),
+    3.5vw,
+    var(--font-size--heading-1)
+  );
   line-height: 1.05;
   margin: 0;
 }
 
 .home-products-intro {
-  color: rgb(55 81 78 / 0.9);
+  color: var(--color-primary);
   font-size: 1.125rem;
   margin: 0.9rem 0 2rem;
 }
@@ -1541,15 +1606,15 @@ html {
 }
 
 .products-hub h1 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(3rem, 6vw, 5.5rem);
-  font-weight: 400;
-  line-height: 0.95;
+  font-family: var(--font-family-heading);
+  font-size: clamp(var(--font-size--heading-1), 5vw, var(--font-size--display));
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
   margin: 0;
 }
 
 .products-hub-intro {
-  color: rgb(47 47 47 / 0.86);
+  color: var(--color-text);
   font-size: clamp(1.05rem, 1.55vw, 1.22rem);
   line-height: 1.65;
   margin: 1.5rem 0 2.5rem;
@@ -1590,15 +1655,15 @@ html {
 }
 
 .product-page-hero h1 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2.75rem, 6vw, 5.25rem);
-  font-weight: 400;
-  line-height: 0.98;
+  font-family: var(--font-family-heading);
+  font-size: clamp(var(--font-size--heading-1), 5vw, var(--font-size--display));
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
   margin: 0 0 2rem;
 }
 
 .product-page-description {
-  color: rgb(47 47 47 / 0.86);
+  color: var(--color-text);
   font-size: clamp(1.05rem, 1.55vw, 1.2rem);
   line-height: 1.65;
   margin: 0 0 1rem;
@@ -1607,7 +1672,7 @@ html {
 
 .product-page-stage {
   color: var(--color-primary);
-  font-weight: 700;
+  font-weight: var(--font-weight-semibold);
   margin: 1.5rem 0 0;
 }
 
@@ -1635,9 +1700,13 @@ html {
 .product-page-section h2,
 .product-page-cta h2 {
   color: var(--color-primary);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(1.9rem, 3.4vw, 2.75rem);
-  font-weight: 400;
+  font-family: var(--font-family-heading);
+  font-size: clamp(
+    var(--font-size--heading-4),
+    2.8vw,
+    var(--font-size--heading-3)
+  );
+  font-weight: var(--font-weight-bold);
   line-height: 1.05;
   margin: 0 0 1.5rem;
 }
@@ -1673,7 +1742,7 @@ html {
 }
 
 .product-page-capabilities p {
-  color: rgb(47 47 47 / 0.86);
+  color: var(--color-text);
   line-height: 1.55;
   margin: 0.4rem 0 0;
 }

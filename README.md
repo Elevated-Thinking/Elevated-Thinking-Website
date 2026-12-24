@@ -89,3 +89,22 @@ az deployment sub what-if --location eastus2 --parameters infra/main.bicepparam
 ```bash
 az deployment sub create --name elevated-thinking-website --location eastus2 --parameters infra/main.bicepparam
 ```
+
+## Design system
+
+The site uses the brand tokens and self-hosted fonts from the Elevated design system
+([Elevated-Thinking/Elevated-Design-System](https://github.com/Elevated-Thinking/Elevated-Design-System)).
+That repo is private, so the generated files are vendored in `src/design-system/`, with the
+synced version in `src/design-system/VERSION.json`. Never edit that folder by hand.
+
+To update, check out a release of the design system next to this repo and sync:
+
+```sh
+git clone --depth 1 --branch vX.Y.Z https://github.com/Elevated-Thinking/Elevated-Design-System ../elevated-design-system
+node scripts/sync-design-system.mjs ../elevated-design-system
+```
+
+`src/styles.css` maps the site's own color names (`--color-primary`, `--color-text-muted` and
+so on) to the kit's semantic tokens, and Tailwind's `font-sans` and `font-heading` to Source
+Sans 3 and Manrope. The site is light-only (`data-theme="light"` on `<html>`), so the kit's
+dark theme never applies.
